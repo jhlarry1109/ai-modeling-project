@@ -11,7 +11,10 @@ python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 python src/inspect_data.py
+python src/prepare_data.py
 ```
+
+`prepare_data.py`는 60/20/20 층화 분할과 Train 탐색 그래프 두 장을 만든다. Test는 분할해서 저장한다.
 
 ## 출처
 
