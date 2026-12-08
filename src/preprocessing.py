@@ -44,6 +44,7 @@ BINARY_COLUMNS = [
     "Gender",
     SCHOLARSHIP,
     "International",
+    "no_enrollment_1st",
 ]
 
 NUMERIC_COLUMNS = [
@@ -72,12 +73,13 @@ def add_first_semester_features(features):
     enrolled = features[ENROLLED]
     approved = features[APPROVED]
     evaluations = features[EVALUATIONS]
-    zero_enrollment = enrolled.eq(0)
+    zero_enrollment = enrolled.eq(0).fillna(False)
     denominator = enrolled.mask(zero_enrollment)
 
     features["approved_ratio_1st"] = approved.div(denominator).mask(zero_enrollment, 0)
     features["unapproved_units_1st"] = enrolled - approved
     features["eval_per_enrolled_1st"] = evaluations.div(denominator).mask(zero_enrollment, 0)
+    features["no_enrollment_1st"] = zero_enrollment.astype("int8")
     return features
 
 
