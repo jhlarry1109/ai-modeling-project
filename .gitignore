@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+.DS_Store
+/data/train.csv
+/data/valid.csv
+/data/test.csv
