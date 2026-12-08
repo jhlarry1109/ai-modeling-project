@@ -1,1 +1,1 @@
-data/student_dropout.csv -text whitespace=cr-at-eol
+data/raw/ai4i2020.csv -text whitespace=cr-at-eol
