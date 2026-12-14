@@ -64,18 +64,69 @@ LightGBM의 `max_depth`를 1~15의 아홉 설정으로 바꾸어 Train·Valid F2
 | 공정 온도 | 0.0821 |
 | 제품 등급 | 0.0723 |
 
-## 보고서에 사용할 그림
+## 5차시: 저장된 최종 판정과 검산
+
+현재 `outputs/test_results.json`에 최종 판정이 저장되어 있다. 설정은 랜덤포레스트·임계값 0.30이며, 다음 값은 저장된 결과다.
+
+| 지표 | Test 결과 |
+| --- | ---: |
+| F2 | 0.7349 |
+| 정밀도 | 0.6800 |
+| 재현율 | 0.7500 |
+| F1 | 0.7133 |
+| ROC-AUC | 0.9635 |
+| PR-AUC (Average Precision) | 0.7830 |
+| 정확도 | 0.9795 |
+| TP / FP / FN / TN | 51 / 24 / 17 / 1908 |
+| 사람 규칙 F2 | 0.3571 |
+| 아무것도 안 함 F2 | 0.0000 |
+
+Valid와 Test F2 차이는 +0.0039다. 작은 차이를 성능 향상으로 주장하지 않는다. [오분류 사례](outputs/test_error_cases.csv)에는 헛경보·미탐을 한 건씩 기록했다.
+
+`test_index`는 원본 데이터의 ID가 아니라 Test 파일에서 0부터 시작하는 행 인덱스다. 헛경보 사례 1856은 실제 정상이지만 고장 예측값이 0.59였고, 놓친 고장 사례 121은 실제 고장이지만 예측값이 0.00이었다. 모델의 예측값을 실제 고장 확률이 확정된 값으로 해석하지 않는다.
+
+```bash
+python src/verify_results.py
+```
+
+이 명령은 저장된 집계로 정밀도·재현율·F2·정확도를 사칙연산 검산한다. Test CSV를 열거나 모델을 다시 평가하지 않는다. 보고서의 수치는 다음 식으로 확인할 수 있다.
+
+- 원본 고장률: 339 / 10,000 = 3.39%
+- Valid F2: 5×50 / (5×50 + 4×18 + 20) = 250/342 ≈ 0.7310
+- Test F2: 5×51 / (5×51 + 4×17 + 24) = 255/347 ≈ 0.7349
+
+최초 최종 판정은 학생이 '최종 판정'을 승인하고 모델·임계값을 확정했을 때만 아래 명령으로 수행한다. 현재 저장소에서는 이미 결과가 있으므로 중단된다. 재평가를 위해 결과 파일을 삭제하지 않는다.
+
+```bash
+python src/evaluate_test.py
+```
+
+## 6차시: 짝의 교차 재현
+
+짝은 별도 사본에서 같은 환경으로 위 1~4차시 명령을 실행한 뒤, 원 최종 결과를 그대로 둔 상태에서 다음 명령을 실행한다.
+
+```bash
+python src/verify_results.py
+python src/evaluate_test.py --reproduce
+```
+
+`--reproduce`는 최종 판정이 끝난 뒤 확정 설정의 재현에만 사용한다. Test를 읽어 성적을 비교하지만 기존 JSON·그림·오분류 파일을 덮어쓰지 않는다. 설정이나 수치가 원 평가와 다르면 실패한다. 이 결과로 재튜닝하지 않으며, 모델 선택 과정의 Test 1회 평가와 구분해 짝의 실행 날짜·결과를 기록한다. 이번 수정에서는 이 Test 재현 명령을 실행하지 않았다.
+
+## 보고서에 사용할 그림과 해석 범위
 
 | 그림 | 파일 |
 | --- | --- |
-| 그림 1: 토크별 고장률 | [eda_torque_failure.png](outputs/figures/eda_torque_failure.png) |
-| 그림 2: 공구 마모별 고장률 | [eda_toolwear_failure.png](outputs/figures/eda_toolwear_failure.png) |
-| 그림 3: 기준선·모델 순위표 | [scoreboard_valid.png](outputs/figures/scoreboard_valid.png) |
-| 그림 4: Train·Valid 과적합 | [overfitting_depth.png](outputs/figures/overfitting_depth.png) |
+| 탐색 1: 토크별 고장률 | [eda_torque_failure.png](outputs/figures/eda_torque_failure.png) |
+| 탐색 2: 공구 마모별 고장률 | [eda_toolwear_failure.png](outputs/figures/eda_toolwear_failure.png) |
+| 기준선·모델 순위표 | [scoreboard_valid.png](outputs/figures/scoreboard_valid.png) |
+| Train·Valid 과적합 | [overfitting_depth.png](outputs/figures/overfitting_depth.png) |
+| Test 혼동행렬 | [confusion_matrix_test.png](outputs/figures/confusion_matrix_test.png) |
 | 추가: 최종 랜덤포레스트 임계값 | [threshold_tuning.png](outputs/figures/threshold_tuning.png) |
 | 추가: 최종 모델 순열 중요도 | [feature_importance.png](outputs/figures/feature_importance.png) |
 
-합성 자료의 무작위 분할에서 얻은 Valid 비교 결과다. 미래 생산 기간이나 다른 설비에서 같은 성능이 나오는지는 별도 검증이 필요하다.
+경보를 점검 우선순위에 활용하는 안이며 실제 현장 적용 효과는 측정하지 않았다. Test에서 고장 68건 중 17건을 놓쳤으므로 완전한 자동 안전장치로 해석하지 않는다. 합성 자료의 무작위 분할 결과이며 미래 기간·다른 설비의 성능은 별도 검증이 필요하다. 같은 사이클의 고장 판별이므로 고장 몇 분 전 예측이라고 설명하지 않는다.
+
+보고서의 그림 1~5는 위 표의 탐색 그래프 두 장, 기준선·모델 순위표, 과적합 그래프, Test 혼동행렬에 해당한다. 짝의 교차 재현과 발표 완료 여부는 이 저장소의 결과 파일만으로 확인할 수 없다.
 
 ## 출처
 

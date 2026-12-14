@@ -1,0 +1,74 @@
+{
+  "test_rows": 2000,
+  "test_failures": 68,
+  "final_model": {
+    "name": "RandomForestClassifier",
+    "hyperparameters": {
+      "bootstrap": true,
+      "ccp_alpha": 0.0,
+      "class_weight": null,
+      "criterion": "gini",
+      "max_depth": null,
+      "max_features": "sqrt",
+      "max_leaf_nodes": null,
+      "max_samples": null,
+      "min_impurity_decrease": 0.0,
+      "min_samples_leaf": 1,
+      "min_samples_split": 2,
+      "min_weight_fraction_leaf": 0.0,
+      "monotonic_cst": null,
+      "n_estimators": 200,
+      "n_jobs": null,
+      "oob_score": false,
+      "random_state": 42,
+      "verbose": 0,
+      "warm_start": false
+    },
+    "threshold": 0.3,
+    "metrics": {
+      "f2": 0.7348703170028819,
+      "recall": 0.75,
+      "precision": 0.68,
+      "tp": 51,
+      "fp": 24,
+      "fn": 17,
+      "tn": 1908,
+      "f1": 0.7132867132867133,
+      "roc_auc": 0.9634560345877482,
+      "pr_auc": 0.7830056329383978,
+      "accuracy": 0.9795
+    }
+  },
+  "baselines": {
+    "No action": {
+      "f2": 0.0,
+      "recall": 0.0,
+      "precision": null,
+      "tp": 0,
+      "fp": 0,
+      "fn": 68,
+      "tn": 1932
+    },
+    "Human rule": {
+      "f2": 0.35714285714285715,
+      "recall": 0.3235294117647059,
+      "precision": 0.6111111111111112,
+      "tp": 22,
+      "fp": 14,
+      "fn": 46,
+      "tn": 1918
+    }
+  },
+  "valid_f2": 0.7309941520467836,
+  "test_minus_valid_f2": 0.003876164956098216,
+  "environment": {
+    "python": "3.13.2",
+    "libraries": {
+      "pandas": "3.0.2",
+      "numpy": "2.4.4",
+      "scikit-learn": "1.8.0",
+      "lightgbm": "4.7.0",
+      "matplotlib": "3.11.2"
+    }
+  }
+}
