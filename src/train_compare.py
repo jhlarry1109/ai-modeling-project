@@ -20,26 +20,44 @@ from schema import FEATURES, FIGURES, RANDOM_STATE, ROOT, TARGET
 THRESHOLD = 0.50
 
 
+def make_random_forest():
+    return RandomForestClassifier(n_estimators=200, random_state=RANDOM_STATE)
+
+
+def make_lightgbm(**params):
+    return LGBMClassifier(random_state=RANDOM_STATE, verbose=-1, n_jobs=1, **params)
+
+
 def human_rule(features):
     torque = features["torque_nm"]
     wear = features["tool_wear_min"]
     return (wear.ge(200) & torque.ge(50)) | torque.ge(65)
 
 
+def classification_metrics(actual, predicted):
+    tn, fp, fn, tp = map(int, confusion_matrix(actual, predicted, labels=[0, 1]).ravel())
+    return {
+        "f2": fbeta_score(actual, predicted, beta=2, zero_division=0),
+        "recall": tp / (tp + fn) if tp + fn else 0.0,
+        "precision": tp / (tp + fp) if tp + fp else None,
+        "tp": tp, "fp": fp, "fn": fn, "tn": tn,
+    }
+
+
 def evaluate(model, actual, scores):
     predicted = scores >= THRESHOLD
-    tn, fp, fn, tp = confusion_matrix(actual, predicted, labels=[0, 1]).ravel()
+    metrics = classification_metrics(actual, predicted)
     return {
         "model": model,
-        "f2": fbeta_score(actual, predicted, beta=2, zero_division=0),
-        "recall": tp / (tp + fn),
-        "precision": tp / (tp + fp) if tp + fp else None,
+        "f2": metrics["f2"],
+        "recall": metrics["recall"],
+        "precision": metrics["precision"],
         "f1": f1_score(actual, predicted, zero_division=0),
         "roc_auc": roc_auc_score(actual, scores),
         # PR-AUC는 계단형 정밀도-재현율 면적인 Average Precision으로 기록한다.
         "pr_auc": average_precision_score(actual, scores),
-        "accuracy": (tp + tn) / len(actual),
-        "tp": tp, "fp": fp, "fn": fn, "tn": tn,
+        "accuracy": (metrics["tp"] + metrics["tn"]) / len(actual),
+        **{key: metrics[key] for key in ("tp", "fp", "fn", "tn")},
     }
 
 
@@ -55,8 +73,8 @@ def compare(train, valid):
     models = [
         ("Logistic regression", LogisticRegression(max_iter=1000, random_state=RANDOM_STATE), True),
         ("Decision tree", DecisionTreeClassifier(random_state=RANDOM_STATE), False),
-        ("Random forest", RandomForestClassifier(n_estimators=200, random_state=RANDOM_STATE), False),
-        ("LightGBM", LGBMClassifier(random_state=RANDOM_STATE, verbose=-1, n_jobs=1), False),
+        ("Random forest", make_random_forest(), False),
+        ("LightGBM", make_lightgbm(), False),
     ]
     for name, estimator, scale in models:
         pipeline = Pipeline([

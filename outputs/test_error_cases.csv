@@ -1,0 +1,3 @@
+error_type,test_index,actual,failure_probability,type,air_temp_k,process_temp_k,rotational_speed_rpm,torque_nm,tool_wear_min
+FP,1856,0,0.59,L,301.6,310.6,1222,70.0,62
+FN,121,1,0.0,L,297.8,308.9,1871,25.6,200
