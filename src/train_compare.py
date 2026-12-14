@@ -20,6 +20,14 @@ from schema import FEATURES, FIGURES, RANDOM_STATE, ROOT, TARGET
 THRESHOLD = 0.50
 
 
+def make_random_forest():
+    return RandomForestClassifier(n_estimators=200, random_state=RANDOM_STATE)
+
+
+def make_lightgbm(**params):
+    return LGBMClassifier(random_state=RANDOM_STATE, verbose=-1, n_jobs=1, **params)
+
+
 def human_rule(features):
     torque = features["torque_nm"]
     wear = features["tool_wear_min"]
@@ -55,8 +63,8 @@ def compare(train, valid):
     models = [
         ("Logistic regression", LogisticRegression(max_iter=1000, random_state=RANDOM_STATE), True),
         ("Decision tree", DecisionTreeClassifier(random_state=RANDOM_STATE), False),
-        ("Random forest", RandomForestClassifier(n_estimators=200, random_state=RANDOM_STATE), False),
-        ("LightGBM", LGBMClassifier(random_state=RANDOM_STATE, verbose=-1, n_jobs=1), False),
+        ("Random forest", make_random_forest(), False),
+        ("LightGBM", make_lightgbm(), False),
     ]
     for name, estimator, scale in models:
         pipeline = Pipeline([
